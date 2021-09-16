@@ -15,7 +15,7 @@ stages:
           - script: npm install
             displayName: 'Download NodeJS dependencies'
 
-          - script: cp -r node_modules server.js ${BUILD_ARTIFACTSTAGINGDIRECTORY}/.
+          - script: cp -r node_modules server.js $(Build.BinariesDirectory)/.
             displayName: 'Prepare Artifacts'
 
   - stage: UploadArtifacts
@@ -24,7 +24,7 @@ stages:
       - job: UploadArtifacts
         steps:
           - script: |
-              cd ${BUILD_ARTIFACTSTAGINGDIRECTORY}/
+              cd $(Build.BinariesDirectory)
               echo "----------------------------"
               ls -ltr
               echo "----------------------------"
