@@ -12,7 +12,7 @@ stages:
     jobs:
       - job: PrepareArtifacts
         steps:
-          - script: cp -r ${COMPONENT}.ini *.py requirements.txt ${BUILD_ARTIFACTSTAGINGDIRECTORY}/.
+          - script: cp -r ${COMPONENT}.ini *.py requirements.txt $(Build.BinariesDirectory)/.
             displayName: 'Prepare Artifacts'
 
   - stage: UploadArtifacts
@@ -21,6 +21,6 @@ stages:
       - job: UploadArtifacts
         steps:
           - script: |
-              cd ${BUILD_ARTIFACTSTAGINGDIRECTORY}/
+              cd $(Build.BinariesDirectory)/
               az artifacts universal publish --organization https://dev.azure.com/DevOps-Batches/ --project="DevOps57" --scope project --feed batch57 --name ${COMPONENT} --version ${BUILD_SOURCEBRANCHNAME} --description "${COMPONENT}" --path .
             displayName: 'Publish Artifacts'
