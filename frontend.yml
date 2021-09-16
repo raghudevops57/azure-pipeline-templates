@@ -8,6 +8,7 @@ stages:
             ## Sonar Scan should happen
 
   - stage: PrepareArtifacts
+    condition: succeeded()
     jobs:
       - job: PrepareArtifacts
         steps:
@@ -15,7 +16,7 @@ stages:
             displayName: 'Prepare Artifacts'
 
   - stage: UploadArtifacts
-    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/')
+    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
     jobs:
       - job: UploadArtifacts
         steps:

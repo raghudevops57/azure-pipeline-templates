@@ -8,6 +8,7 @@ stages:
             ## Sonar Scan should happen
 
   - stage: DownloadJavaDependencies
+    condition: succeeded()
     jobs:
       - job: DownloadJavaDependencies
         steps:
@@ -18,7 +19,7 @@ stages:
             displayName: 'Prepare Artifacts'
 
   - stage: UploadArtifacts
-    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/')
+    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
     jobs:
       - job: UploadArtifacts
         steps:
