@@ -24,3 +24,18 @@ stages:
               cd $(Build.BinariesDirectory)/
               az artifacts universal publish --organization https://dev.azure.com/DevOps-Batches/ --project="DevOps57" --scope project --feed batch57 --name ${COMPONENT} --version ${BUILD_SOURCEBRANCHNAME} --description "${COMPONENT}" --path .
             displayName: 'Publish Artifacts'
+
+  - stage: MakeAMI
+    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
+    jobs:
+      - job: MakeAMI
+        steps:
+          - script: |
+              terraform init
+              terraform apply -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
+            displayName: 'Make AMI'
+          - script: |
+              terraform init
+              terraform state rm module.ami.aws_ami_from_instance.ami
+              terraform destroy -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
+            displayName: 'Clean AMI Resources'
