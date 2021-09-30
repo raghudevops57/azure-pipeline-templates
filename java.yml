@@ -1,45 +1,56 @@
 stages:
-  - stage: FindBugs
+  - stage: MakeDockerImage
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/')
     jobs:
-      - job: FindBugs
-        steps:
-          - script: echo Find Bugs
-            displayName: 'Find Bugs'
-            ## Sonar Scan should happen
-
-  - stage: DownloadJavaDependencies
-    condition: succeeded()
-    jobs:
-      - job: DownloadJavaDependencies
-        steps:
-          - script: mvn clean package
-            displayName: 'Download Java dependencies'
-
-          - script: cp target/${COMPONENT}-1.0.jar $(Build.BinariesDirectory)/shipping.jar
-            displayName: 'Prepare Artifacts'
-
-  - stage: UploadArtifacts
-    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
-    jobs:
-      - job: UploadArtifacts
+      - job: MakeDockerImage
         steps:
           - script: |
-              cd $(Build.BinariesDirectory)/
-              echo ${PAT} | az devops login
-              az artifacts universal publish --organization https://dev.azure.com/DevOps-Batches/ --project="DevOps57" --scope project --feed batch57 --name ${COMPONENT} --version ${BUILD_SOURCEBRANCHNAME} --description "${COMPONENT}" --path .
-            displayName: 'Publish Artifacts'
+              docker build -t 596529081649.dkr.ecr.us-east-1.amazonaws.com/${COMPONENT}:${BUILD_SOURCEBRANCHNAME} .
+              aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 596529081649.dkr.ecr.us-east-1.amazonaws.com
+              docker push 596529081649.dkr.ecr.us-east-1.amazonaws.com/${COMPONENT}:${BUILD_SOURCEBRANCHNAME}
 
-  - stage: MakeAMI
-    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
-    jobs:
-      - job: MakeAMI
-        steps:
-          - script: |
-              terraform init
-              terraform apply -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
-            displayName: 'Make AMI'
-          - script: |
-              terraform init
-              terraform state rm module.ami.aws_ami_from_instance.ami
-              terraform destroy -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
-            displayName: 'Clean AMI Resources'
+#stages:
+#  - stage: FindBugs
+#    jobs:
+#      - job: FindBugs
+#        steps:
+#          - script: echo Find Bugs
+#            displayName: 'Find Bugs'
+#            ## Sonar Scan should happen
+#
+#  - stage: DownloadJavaDependencies
+#    condition: succeeded()
+#    jobs:
+#      - job: DownloadJavaDependencies
+#        steps:
+#          - script: mvn clean package
+#            displayName: 'Download Java dependencies'
+#
+#          - script: cp target/${COMPONENT}-1.0.jar $(Build.BinariesDirectory)/shipping.jar
+#            displayName: 'Prepare Artifacts'
+#
+#  - stage: UploadArtifacts
+#    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
+#    jobs:
+#      - job: UploadArtifacts
+#        steps:
+#          - script: |
+#              cd $(Build.BinariesDirectory)/
+#              echo ${PAT} | az devops login
+#              az artifacts universal publish --organization https://dev.azure.com/DevOps-Batches/ --project="DevOps57" --scope project --feed batch57 --name ${COMPONENT} --version ${BUILD_SOURCEBRANCHNAME} --description "${COMPONENT}" --path .
+#            displayName: 'Publish Artifacts'
+#
+#  - stage: MakeAMI
+#    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/'))
+#    jobs:
+#      - job: MakeAMI
+#        steps:
+#          - script: |
+#              terraform init
+#              terraform apply -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
+#            displayName: 'Make AMI'
+#          - script: |
+#              terraform init
+#              terraform state rm module.ami.aws_ami_from_instance.ami
+#              terraform destroy -auto-approve -var APP_VERSION=${BUILD_SOURCEBRANCHNAME}
+#            displayName: 'Clean AMI Resources'
