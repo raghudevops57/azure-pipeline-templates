@@ -7,7 +7,7 @@ stages:
           - script: |
               docker build -t 596529081649.dkr.ecr.us-east-1.amazonaws.com/frontend:${BUILD_SOURCEBRANCHNAME} .
               aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 596529081649.dkr.ecr.us-east-1.amazonaws.com
-              docker push 596529081649.dkr.ecr.us-east-1.amazonaws.com/frontend:${BUILD_SOURCEBRANCHNAME} .
+              docker push 596529081649.dkr.ecr.us-east-1.amazonaws.com/frontend:${BUILD_SOURCEBRANCHNAME}
 
 #  - stage: FindBugs
 #    jobs:
